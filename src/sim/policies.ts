@@ -1,29 +1,53 @@
 import { distance2 } from "./math";
 import { activeConfirmTasks, canTraverse, cellAt } from "./selectors";
 import type { Agent, PolicyName, RescueTask, SimulationState } from "./types";
+import { externalAlgorithmTemplate, type AlgorithmContext, type AssignmentDecision, type DecisionAlgorithm } from "./algorithms";
 
-type Assignment = {
-  agentId: string;
-  taskId: string;
-};
-
-export function assignTasks(state: SimulationState, policy: PolicyName): Assignment[] {
+export function assignTasks(state: SimulationState, policy: PolicyName): AssignmentDecision[] {
   const tasks = activeConfirmTasks(state)
     .filter((task) => !task.assignedAgentId)
     .sort((a, b) => scoreTask(b, state.step) - scoreTask(a, state.step));
   const availableAgents = state.agents.filter((agent) => agent.kind !== "uav" && agent.energy > 8 && !agent.targetTaskId);
-  const assignments: Assignment[] = [];
+  const algorithm = getDecisionAlgorithm(policy);
+  return algorithm.decideAssignments({ state, availableAgents, pendingTasks: tasks });
+}
+
+export function getDecisionAlgorithm(policy: PolicyName): DecisionAlgorithm {
+  if (policy === "ExternalPolicy") return externalAlgorithmTemplate;
+  return builtinAlgorithms[policy];
+}
+
+const builtinAlgorithms: Record<Exclude<PolicyName, "ExternalPolicy">, DecisionAlgorithm> = {
+  GreedyValue: {
+    name: "GreedyValue",
+    description: "Centralized baseline that maximizes task priority and confidence while penalizing travel, terrain, and energy costs.",
+    decideAssignments: (context) => runBuiltinAssignment(context, "GreedyValue")
+  },
+  NearestFeasible: {
+    name: "NearestFeasible",
+    description: "Baseline that assigns each task to the nearest platform that can physically reach it.",
+    decideAssignments: (context) => runBuiltinAssignment(context, "NearestFeasible")
+  },
+  RiskAware: {
+    name: "RiskAware",
+    description: "Risk-constrained heuristic that favors capable platforms and avoids high-risk exposure when possible.",
+    decideAssignments: (context) => runBuiltinAssignment(context, "RiskAware")
+  }
+};
+
+function runBuiltinAssignment(context: AlgorithmContext, policy: Exclude<PolicyName, "ExternalPolicy">): AssignmentDecision[] {
+  const assignments: AssignmentDecision[] = [];
   const usedAgents = new Set<string>();
 
-  for (const task of tasks) {
-    const candidates = availableAgents.filter((agent) => {
+  for (const task of context.pendingTasks) {
+    const candidates = context.availableAgents.filter((agent) => {
       if (usedAgents.has(agent.id)) return false;
-      const cell = cellAt(state, task.position.x, task.position.y);
+      const cell = cellAt(context.state, task.position.x, task.position.y);
       return cell ? canTraverse(agent, cell) || agent.kind === "quadruped" : false;
     });
     if (candidates.length === 0) continue;
     const agent = chooseAgent(candidates, task, policy);
-    assignments.push({ agentId: agent.id, taskId: task.id });
+    assignments.push({ agentId: agent.id, taskId: task.id, reason: policy });
     usedAgents.add(agent.id);
   }
 

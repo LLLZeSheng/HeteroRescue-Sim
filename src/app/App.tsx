@@ -20,15 +20,18 @@ import { MetricCard, MetricsPanel } from "../components/MetricsPanel";
 import { AgentList } from "../components/AgentList";
 import { TaskList } from "../components/TaskList";
 import { Timeline } from "../components/Timeline";
-import type { PolicyName } from "../sim/types";
+import { MetricTrends } from "../components/MetricTrends";
+import { getDecisionAlgorithm } from "../sim/policies";
+import { scenarioPresets } from "../sim/scenario";
+import type { AgentCounts, PolicyName } from "../sim/types";
 
-const policies: PolicyName[] = ["GreedyValue", "NearestFeasible", "RiskAware"];
+const policies: PolicyName[] = ["GreedyValue", "NearestFeasible", "RiskAware", "ExternalPolicy"];
 
 const viewButtons: Array<{ mode: ViewMode; label: string; icon: typeof Box }> = [
   { mode: "3d", label: "3D", icon: Box },
-  { mode: "probability", label: "概率", icon: Radar },
-  { mode: "risk", label: "风险", icon: ShieldAlert },
-  { mode: "communication", label: "通信", icon: Satellite }
+  { mode: "probability", label: "Prior", icon: Radar },
+  { mode: "risk", label: "Risk", icon: ShieldAlert },
+  { mode: "communication", label: "Comms", icon: Satellite }
 ];
 
 export function App() {
@@ -39,14 +42,19 @@ export function App() {
     viewMode,
     isRunning,
     speed,
+    scenarioId,
+    agentCounts,
     toggleRun,
     stepOnce,
     reset,
     setPolicy,
     setViewMode,
     setSpeed,
+    setScenario,
+    setAgentCount,
     exportJson
   } = useSimStore();
+  const algorithm = getDecisionAlgorithm(policy);
 
   useEffect(() => {
     if (!isRunning) return;
@@ -73,13 +81,23 @@ export function App() {
           <Layers3 size={22} />
           <div>
             <strong>HeteroRescue-Sim</strong>
-            <span>Urban earthquake SAR digital twin</span>
+            <span>Research-grade heterogeneous rescue simulation</span>
           </div>
         </div>
 
         <div className="toolbar-group">
           <label>
-            策略
+            Scenario
+            <select value={scenarioId} onChange={(event) => setScenario(event.target.value)}>
+              {scenarioPresets.map((scenario) => (
+                <option value={scenario.id} key={scenario.id}>
+                  {scenario.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Policy
             <select value={policy} onChange={(event) => setPolicy(event.target.value as PolicyName)}>
               {policies.map((name) => (
                 <option key={name}>{name}</option>
@@ -87,7 +105,7 @@ export function App() {
             </select>
           </label>
           <label>
-            速度
+            Speed
             <input
               type="range"
               min="0.5"
@@ -118,7 +136,7 @@ export function App() {
       <main className="workspace">
         <aside className="left-panel">
           <section className="panel-block">
-            <div className="section-title">图层</div>
+            <div className="section-title">Layers</div>
             <div className="segmented">
               {viewButtons.map(({ mode, label, icon: Icon }) => (
                 <button
@@ -133,6 +151,12 @@ export function App() {
                 </button>
               ))}
             </div>
+          </section>
+          <section className="panel-block">
+            <div className="section-title">Fleet Configuration</div>
+            <AgentStepper label="UAV" kind="uav" value={agentCounts.uav} setAgentCount={setAgentCount} />
+            <AgentStepper label="UGV" kind="ugv" value={agentCounts.ugv} setAgentCount={setAgentCount} />
+            <AgentStepper label="Quadruped" kind="quadruped" value={agentCounts.quadruped} setAgentCount={setAgentCount} />
           </section>
           <AgentList />
           <TaskList />
@@ -155,11 +179,12 @@ export function App() {
           <section className="panel-block scenario-card">
             <div className="section-title">
               <Activity size={16} />
-              场景状态
+              Scenario
             </div>
+            <p className="scenario-description">{state.config.description}</p>
             <dl>
-              <dt>Scenario</dt>
-              <dd>{state.config.id}</dd>
+              <dt>Goal</dt>
+              <dd>{state.config.researchGoal}</dd>
               <dt>Seed</dt>
               <dd>{state.config.seed}</dd>
               <dt>Grid</dt>
@@ -175,12 +200,49 @@ export function App() {
           <section className="panel-block">
             <div className="section-title">
               <BarChart3 size={16} />
-              指标
+              Metrics
             </div>
             <MetricsPanel />
           </section>
+          <section className="panel-block">
+            <div className="section-title">Metric Trends</div>
+            <MetricTrends />
+          </section>
+          <section className="panel-block algorithm-card">
+            <div className="section-title">Algorithm Interface</div>
+            <strong>{algorithm.name}</strong>
+            <p>{algorithm.description}</p>
+            <code>DecisionAlgorithm.decideAssignments(context)</code>
+          </section>
         </aside>
       </main>
+    </div>
+  );
+}
+
+function AgentStepper({
+  label,
+  kind,
+  value,
+  setAgentCount
+}: {
+  label: string;
+  kind: keyof AgentCounts;
+  value: number;
+  setAgentCount: (kind: keyof AgentCounts, value: number) => void;
+}) {
+  return (
+    <div className="stepper-row">
+      <span>{label}</span>
+      <div>
+        <button type="button" onClick={() => setAgentCount(kind, value - 1)} title={`Decrease ${label}`}>
+          -
+        </button>
+        <strong>{value}</strong>
+        <button type="button" onClick={() => setAgentCount(kind, value + 1)} title={`Increase ${label}`}>
+          +
+        </button>
+      </div>
     </div>
   );
 }

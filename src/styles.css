@@ -274,7 +274,7 @@ select {
 
 .scenario-card dl {
   display: grid;
-  grid-template-columns: 86px minmax(0, 1fr);
+  grid-template-columns: 62px minmax(0, 1fr);
   gap: 8px 10px;
   margin: 0;
   font-size: 13px;
@@ -286,10 +286,72 @@ select {
 
 .scenario-card dd {
   margin: 0;
-  overflow: hidden;
+  overflow-wrap: anywhere;
   color: #edf6ef;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
+}
+
+.scenario-description,
+.algorithm-card p {
+  margin: 0 0 12px;
+  color: #aebbb4;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.algorithm-card strong {
+  display: block;
+  margin-bottom: 6px;
+  color: #eff7f1;
+  font-size: 13px;
+}
+
+.algorithm-card code {
+  display: block;
+  padding: 8px;
+  overflow-wrap: anywhere;
+  color: #cdeee8;
+  border: 1px solid rgba(117, 220, 230, 0.18);
+  border-radius: 6px;
+  background: rgba(14, 26, 25, 0.9);
+  font-size: 12px;
+}
+
+.stepper-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(213, 225, 216, 0.08);
+  color: #aebbb4;
+  font-size: 13px;
+}
+
+.stepper-row:last-child {
+  border-bottom: 0;
+}
+
+.stepper-row div {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stepper-row button {
+  width: 28px;
+  height: 28px;
+  color: #eaf4ef;
+  border: 1px solid rgba(213, 225, 216, 0.16);
+  border-radius: 6px;
+  background: #17201e;
+  cursor: pointer;
+}
+
+.stepper-row strong {
+  min-width: 18px;
+  color: #f4fbf6;
+  text-align: center;
 }
 
 .scene-hud {
@@ -345,6 +407,46 @@ select {
 
 .metric-row strong {
   color: #f0f6f2;
+}
+
+.trend-panel {
+  display: grid;
+  gap: 9px;
+}
+
+.trend-panel svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.trend-grid {
+  stroke: rgba(213, 225, 216, 0.18);
+  stroke-width: 1;
+}
+
+.trend-grid.muted {
+  stroke: rgba(213, 225, 216, 0.08);
+}
+
+.trend-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+  color: #aebbb4;
+  font-size: 11px;
+}
+
+.trend-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.trend-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
 }
 
 .timeline {

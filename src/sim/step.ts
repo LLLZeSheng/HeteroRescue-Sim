@@ -236,15 +236,29 @@ function hasUavRelay(state: SimulationState, position: Vec3) {
 
 function makeTimelinePoint(state: SimulationState): TimelinePoint {
   const confirmed = state.trueTargets.filter((target) => target.status === "confirmed").length;
+  const detected = state.trueTargets.filter((target) => target.status !== "hidden").length;
+  const expired = state.trueTargets.filter((target) => target.status === "expired").length;
   const energy = state.agents.reduce((sum, agent) => sum + agent.energy, 0);
   const pending = state.tasks.filter((task) => task.status === "pending" || task.status === "assigned" || task.status === "in_progress").length;
   const risk = state.agents.reduce((sum, agent) => sum + agent.riskExposure, 0);
+  const assignedTasks = state.tasks.filter((task) => task.assignedAgentId);
+  const responseTimes = assignedTasks.map((task) => Math.max(0, state.step - task.createdStep));
+  const groundAgents = state.agents.filter((agent) => agent.kind !== "uav");
+  const linkedGroundAgents = groundAgents.filter((agent) =>
+    state.agents.some((uav) => uav.kind === "uav" && distance2(uav.position, agent.position) <= uav.communicationRange)
+  );
+  const targetCount = Math.max(1, state.trueTargets.length);
   return {
     step: state.step,
     detections: state.detections.length,
     confirmed,
     energy,
     pending,
-    risk
+    risk,
+    detectionRate: detected / targetCount,
+    confirmationRate: confirmed / targetCount,
+    deadlineMissRate: expired / targetCount,
+    communicationAvailability: groundAgents.length === 0 ? 1 : linkedGroundAgents.length / groundAgents.length,
+    meanResponseLatency: responseTimes.length === 0 ? 0 : responseTimes.reduce((sum, value) => sum + value, 0) / responseTimes.length
   };
 }

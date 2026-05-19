@@ -34,6 +34,12 @@ export type CellState = {
 
 export type AgentKind = "uav" | "ugv" | "quadruped";
 
+export type AgentCounts = {
+  uav: number;
+  ugv: number;
+  quadruped: number;
+};
+
 export type AgentStatus =
   | "idle"
   | "moving"
@@ -115,15 +121,19 @@ export type DisasterEvent = {
 
 export type ScenarioConfig = {
   id: string;
+  name: string;
+  description: string;
+  researchGoal: string;
   seed: number;
   width: number;
   height: number;
   cellSizeMeters: number;
   maxSteps: number;
   numTargets: number;
+  agentCounts: AgentCounts;
 };
 
-export type PolicyName = "GreedyValue" | "NearestFeasible" | "RiskAware";
+export type PolicyName = "GreedyValue" | "NearestFeasible" | "RiskAware" | "ExternalPolicy";
 
 export type Metrics = {
   detectionRate: number;
@@ -147,6 +157,11 @@ export type TimelinePoint = {
   energy: number;
   pending: number;
   risk: number;
+  detectionRate: number;
+  confirmationRate: number;
+  deadlineMissRate: number;
+  communicationAvailability: number;
+  meanResponseLatency: number;
 };
 
 export type SimulationState = {

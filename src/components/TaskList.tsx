@@ -22,10 +22,10 @@ export function TaskList() {
 
   return (
     <section className="panel-block task-panel">
-      <div className="section-title">任务队列</div>
+      <div className="section-title">Task Queue</div>
       <div className="task-list">
         {visible.length === 0 ? (
-          <div className="empty-note">等待 UAV 发现疑似目标</div>
+          <div className="empty-note">Waiting for UAV detections</div>
         ) : (
           visible.map((task) => {
             const Icon = statusIcon[task.status];

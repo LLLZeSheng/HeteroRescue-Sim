@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("renders the rescue simulation and non-empty canvas", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText("HeteroRescue-Sim")).toBeVisible();
-  await expect(page.getByText("机器人")).toBeVisible();
+  await expect(page.getByText("Agents")).toBeVisible();
 
   const canvas = page.locator("canvas").first();
   await expect(canvas).toBeVisible();
@@ -16,8 +16,8 @@ test("can step the simulation and switch to risk map", async ({ page }) => {
   await page.goto("/");
   await page.getByTitle("Step").click();
   await page.getByTitle("Step").click();
-  await expect(page.getByText("2/240")).toBeVisible();
-  await page.getByRole("button", { name: "风险" }).click();
+  await expect(page.getByText("2/260")).toBeVisible();
+  await page.getByRole("button", { name: "Risk" }).click();
   const canvas = page.locator("canvas").first();
   await expect(canvas).toBeVisible();
   const nonBlank = await canvas.evaluate((node) => {

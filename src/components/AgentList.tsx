@@ -15,7 +15,7 @@ export function AgentList() {
 
   return (
     <section className="panel-block">
-      <div className="section-title">机器人</div>
+      <div className="section-title">Agents</div>
       <div className="agent-list">
         {agents.map((agent) => {
           const Icon = iconByKind[agent.kind];

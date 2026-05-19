@@ -16,7 +16,7 @@ export function Timeline() {
   return (
     <div className="timeline">
       <div className="timeline-head">
-        <span>时间轴</span>
+        <span>Simulation Timeline</span>
         <strong>{Math.round((state.step * 5) / 60)} min</strong>
       </div>
       <div className="timeline-track">
